@@ -24,6 +24,7 @@ static char s_quiet_buffer[6] = "--:--";
 static bool s_quiet_known = false;
 static bool s_quiet_active = false;
 static time_t s_quiet_changed_at = 0;
+static GRect s_quiet_status_slot;
 static TextLayer *s_date_layer;
 static TextLayer *s_day_layer;
 static char s_sunrise_buffer[6] = "--:--";
@@ -333,10 +334,22 @@ void time_load(Window *window) {
     layer_add_child(window_layer, text_layer_get_layer(s_quiet_layer));
     quiet_state_load();
 
+    // Space after the widest possible time ("00:00"), used by the Bluetooth status icon.
+    GSize quiet_text_size = graphics_text_layout_get_content_size(
+        "00:00", s_font_primary_small, GRect(0, 0, bounds.size.w, UTC_ROW_HEIGHT), GTextOverflowModeFill,
+        GTextAlignmentLeft);
+    GRect quiet_icon_frame = layer_get_frame(text_layer_get_layer(s_quiet_icon_layer));
+    s_quiet_status_slot = GRect(PADDING_X + quiet_icon_bounds.size.w + PADDING_X + quiet_text_size.w + PADDING_X,
+                                quiet_icon_frame.origin.y, 0, quiet_icon_frame.size.h);
+
     time_update();
     time_update_date_and_day();
     time_update_sunrise(0);
     time_update_sunset(0);
+}
+
+GRect time_quiet_status_slot(void) {
+    return s_quiet_status_slot;
 }
 
 void time_unload(void) {

@@ -14,9 +14,9 @@ static void bluetooth_update_icon(void) {
         return;
     }
 
-    layer_set_hidden(text_layer_get_layer(s_bluetooth_layer_icon), !s_bluetooth_connected);
     text_layer_set_text_color(s_bluetooth_layer_icon, app_settings.text_color);
-    text_layer_set_text(s_bluetooth_layer_icon, ICON_BLUETOOTH_CONNECTED);
+    text_layer_set_text(s_bluetooth_layer_icon,
+                        s_bluetooth_connected ? ICON_BLUETOOTH_CONNECTED : ICON_BLUETOOTH_DISCONNECTED);
 }
 
 static void bluetooth_connection_handler(bool connected) {
@@ -44,46 +44,20 @@ void bluetooth_deinit(void) {
     connection_service_unsubscribe();
 }
 
-static void bluetooth_load_middle_right(Window *window) {
-
-    Layer *window_layer = window_get_root_layer(window);
-    GRect bounds = layer_get_bounds(window_layer);
-
-    // Position icon on the right, just above the time container.
-#if defined(PBL_PLATFORM_EMERY)
-    int icon_y = (bounds.size.h / 2) - (TIME_CONTAINER_HEIGHT / 2) - 22;
-#else
-    int icon_y = (bounds.size.h / 2) - (TIME_CONTAINER_HEIGHT / 2) - 14;
-#endif
-    s_bluetooth_layer_icon =
-        font_render_icon_xsmall(window_layer, ICON_BLUETOOTH_CONNECTED, PADDING_X, icon_y, true, false);
-    text_layer_set_text_color(s_bluetooth_layer_icon, app_settings.text_color);
-}
-
-#if defined(HEART_RATE_SUPPORTED)
-static void bluetooth_load_top(Window *window) {
-    Layer *window_layer = window_get_root_layer(window);
-
-    int right_offset = PADDING_X + BATTERY_TEXT_RIGHT_INSET + battery_row_max_width + 2;
-    int top_offset = 8;
-
-    s_bluetooth_layer_icon =
-        font_render_icon_xsmall(window_layer, ICON_BLUETOOTH_CONNECTED, right_offset, top_offset, true, false);
-    text_layer_set_text_color(s_bluetooth_layer_icon, app_settings.text_color);
-}
-#endif
-
-// WARNING: Must be called after battery loads.
+// Sits in the Quiet Time row, just right of the Quiet Time text.
+// WARNING: Must be called after time loads.
 void bluetooth_load(Window *window) {
-#if defined(HEART_RATE_SUPPORTED)
-    if (app_settings.show_heart_rate) {
-        bluetooth_load_top(window);
-    } else {
-        bluetooth_load_middle_right(window);
-    }
-#else
-    bluetooth_load_middle_right(window);
-#endif
+    Layer *window_layer = window_get_root_layer(window);
+    GRect slot = time_quiet_status_slot();
+
+    s_bluetooth_layer_icon =
+        font_render_icon_small(window_layer, ICON_BLUETOOTH_CONNECTED, slot.origin.x, slot.origin.y, false, false);
+    text_layer_set_text_color(s_bluetooth_layer_icon, app_settings.text_color);
+
+    // Vertically center against the Quiet Time icon.
+    GRect frame = layer_get_frame(text_layer_get_layer(s_bluetooth_layer_icon));
+    frame.origin.y = slot.origin.y + (slot.size.h - frame.size.h) / 2;
+    layer_set_frame(text_layer_get_layer(s_bluetooth_layer_icon), frame);
 
     // Refresh state in case the initial peek happened before the service was ready.
     bluetooth_refresh_connected_state();

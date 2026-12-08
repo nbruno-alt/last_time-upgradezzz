@@ -27,7 +27,7 @@
 - Battery level
   - Percentage
   - Icon
-- Bluetooth status (connected/disconnected)
+- Bluetooth status (connected/disconnected icon in the Quiet Time row)
 - Vibrate on Bluetooth disconnect
 - Vibrate on the hour
 - Quiet Time status: bell-slash while Quiet Time is on, bell when it's off,

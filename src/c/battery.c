@@ -37,7 +37,6 @@ void battery_init() {
     battery_state_service_subscribe(battery_update_handler);
 }
 
-// WARNING: Must be called before bluetooth loads.
 void battery_load(Window *window, int row_height) {
     Layer *window_layer = window_get_root_layer(window);
     GRect bounds = layer_get_bounds(window_layer);

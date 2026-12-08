@@ -9,6 +9,8 @@ extern const int SOLAR_TIME_ROW_HEIGHT;
 
 void time_update(void);
 void time_update_quiet(void);
+/** Origin/height of the free space right after the Quiet Time text. Valid after time_load. */
+GRect time_quiet_status_slot(void);
 void time_update_sunrise(time_t sunrise);
 void time_update_sunset(time_t sunset);
 void time_load(Window *window);
