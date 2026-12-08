@@ -30,7 +30,8 @@
 - Bluetooth status (connected/disconnected)
 - Vibrate on Bluetooth disconnect
 - Vibrate on the hour
-- Secondary time
+- Quiet Time status: bell-slash while Quiet Time is on, bell when it's off,
+  with the time it last started or ended
 - Sunrise/sunset
   - Displays the upcoming sunrise/sunset times.
     For example, if the current time is a few minutes
@@ -57,7 +58,8 @@
     - Longitude
 - Show steps (requires health)
 - Show heart rate (supported watches only)
-- Secondary time
+- Quiet Time status: bell-slash while Quiet Time is on, bell when it's off,
+  with the time it last started or ended
   - UTC offset (minutes)
   - 24h clock
 - Colors

@@ -31,6 +31,13 @@ static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
     weather_tick_handler();
 }
 
+// Coming back from the Quiet Time toggle (or any overlay) re-checks it right away.
+static void focus_handler(bool in_focus) {
+    if (in_focus) {
+        time_update_quiet();
+    }
+}
+
 void load_top_right(Window *window) {
 #if defined(PBL_PLATFORM_EMERY)
     int row_height = 22;
@@ -93,6 +100,7 @@ static void init(void) {
 
     // Subscribe to changes.
     tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
+    app_focus_service_subscribe(focus_handler);
     battery_init();
     bluetooth_init();
 #if defined(PBL_HEALTH)
@@ -109,6 +117,7 @@ static void deinit(void) {
     health_deinit();
 #endif
     tick_timer_service_unsubscribe();
+    app_focus_service_unsubscribe();
     window_destroy(s_window);
 }
 

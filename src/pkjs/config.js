@@ -182,32 +182,6 @@ module.exports = [
   },
   {
     type: "heading",
-    defaultValue: "Secondary time",
-    size: 2
-  },
-  {
-    type: "section",
-    items: [
-      {
-        type: "slider",
-        messageKey: "config_utc_offset_minutes",
-        defaultValue: 0,
-        label: "UTC offset (minutes)",
-        description: "e.g. UTC-5 = -300, UTC+5:30 = 330, etc.",
-        min: -720,
-        max: 840,
-        step: 15
-      },
-      {
-        type: "toggle",
-        messageKey: "config_utc_time_24h",
-        label: "24h clock",
-        defaultValue: true
-      }
-    ]
-  },
-  {
-    type: "heading",
     defaultValue: "Colors",
     size: 2
   },

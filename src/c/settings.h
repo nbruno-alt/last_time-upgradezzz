@@ -44,7 +44,7 @@ typedef struct {
     GColor text_color_secondary;
     GColor bg_color;
     GColor bg_color_secondary;
-    /** Offset from UTC in minutes for the secondary time row. */
+    /** Unused since the secondary time row became Quiet Time; kept so the persisted layout is unchanged. */
     int32_t utc_offset_minutes;
     bool utc_time_24h;
 } AppSettings;

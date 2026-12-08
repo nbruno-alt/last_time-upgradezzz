@@ -44,7 +44,7 @@ void moon_load(Window *window) {
     text_layer_set_text_color(s_moon_icon_layer, app_settings.text_color);
     GRect moon_icon_bounds = layer_get_bounds(text_layer_get_layer(s_moon_icon_layer));
 
-    // Label to the left of the icon, constrained to the right half to avoid overlapping UTC.
+    // Label to the left of the icon, constrained to the right half to avoid overlapping Quiet Time.
     int text_width = bounds.size.w - moon_icon_bounds.size.w - (PADDING_X * 2);
     s_moon_layer = text_layer_create(GRect(0, moon_y, text_width, UTC_ROW_HEIGHT));
     text_layer_set_font(s_moon_layer, s_font_primary_small);

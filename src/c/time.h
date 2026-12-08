@@ -8,6 +8,7 @@ extern const int UTC_ROW_HEIGHT;
 extern const int SOLAR_TIME_ROW_HEIGHT;
 
 void time_update(void);
+void time_update_quiet(void);
 void time_update_sunrise(time_t sunrise);
 void time_update_sunset(time_t sunset);
 void time_load(Window *window);

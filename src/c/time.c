@@ -14,8 +14,16 @@ static TextLayer *s_sunrise_icon_layer;
 static TextLayer *s_sunrise_layer;
 static TextLayer *s_sunset_icon_layer;
 static TextLayer *s_sunset_layer;
-static TextLayer *s_utc_icon_layer;
-static TextLayer *s_utc_layer;
+static TextLayer *s_quiet_icon_layer;
+static TextLayer *s_quiet_layer;
+static char s_quiet_buffer[6] = "--:--";
+
+// Quiet Time tracking. Persisted so the "changed at" time survives the face reloading.
+#define QUIET_ACTIVE_PERSIST_KEY 20
+#define QUIET_CHANGED_AT_PERSIST_KEY 21
+static bool s_quiet_known = false;
+static bool s_quiet_active = false;
+static time_t s_quiet_changed_at = 0;
 static TextLayer *s_date_layer;
 static TextLayer *s_day_layer;
 static char s_sunrise_buffer[6] = "--:--";
@@ -111,21 +119,47 @@ static void time_update_date_and_day(void) {
     text_layer_set_text(s_day_layer, day_buffer);
 }
 
-static void time_update_utc(void) {
-    time_t now = time(NULL) + (app_settings.utc_offset_minutes * SECONDS_PER_MINUTE);
-    struct tm *t = gmtime(&now);
+static void quiet_state_load(void) {
+    if (!persist_exists(QUIET_ACTIVE_PERSIST_KEY)) {
+        return;
+    }
+    s_quiet_known = true;
+    s_quiet_active = persist_read_bool(QUIET_ACTIVE_PERSIST_KEY);
+    s_quiet_changed_at =
+        persist_exists(QUIET_CHANGED_AT_PERSIST_KEY) ? (time_t)persist_read_int(QUIET_CHANGED_AT_PERSIST_KEY) : 0;
+}
 
-    static char utc_buffer[6];
-    if (app_settings.utc_time_24h) {
-        strftime(utc_buffer, sizeof(utc_buffer), "%H:%M", t);
-    } else {
-        strftime(utc_buffer, sizeof(utc_buffer), "%I:%M", t);
-        if (utc_buffer[0] == '0') {
-            memmove(utc_buffer, utc_buffer + 1, sizeof(utc_buffer) - 1);
-        }
+static void quiet_state_save(void) {
+    persist_write_bool(QUIET_ACTIVE_PERSIST_KEY, s_quiet_active);
+    persist_write_int(QUIET_CHANGED_AT_PERSIST_KEY, (int32_t)s_quiet_changed_at);
+}
+
+// Polls Quiet Time (the SDK has no change event) and refreshes the row.
+// Icon shows the state (bell-slash = quiet, bell = alerts on); text shows when it last changed.
+// Called on every minute tick and whenever the face regains focus.
+void time_update_quiet(void) {
+    if (!s_quiet_layer || !s_quiet_icon_layer) {
+        return;
     }
 
-    text_layer_set_text(s_utc_layer, utc_buffer);
+    const bool active = quiet_time_is_active();
+    if (!s_quiet_known || active != s_quiet_active) {
+        // On the very first run there is no history, so the change time is unknown.
+        s_quiet_changed_at = s_quiet_known ? time(NULL) : 0;
+        s_quiet_active = active;
+        s_quiet_known = true;
+        quiet_state_save();
+    }
+
+    text_layer_set_text(s_quiet_icon_layer, s_quiet_active ? ICON_QUIET_ON : ICON_QUIET_OFF);
+
+    if (s_quiet_changed_at == 0) {
+        snprintf(s_quiet_buffer, sizeof(s_quiet_buffer), "--:--");
+    } else {
+        struct tm *t = localtime(&s_quiet_changed_at);
+        format_time(s_quiet_buffer, sizeof(s_quiet_buffer), t);
+    }
+    text_layer_set_text(s_quiet_layer, s_quiet_buffer);
 }
 
 void time_update_sunrise(time_t sunrise) {
@@ -174,7 +208,7 @@ void time_update(void) {
     time_update_ampm(tick_time);
 
     time_update_date_and_day();
-    time_update_utc();
+    time_update_quiet();
 }
 
 int border_radius = 4;
@@ -283,23 +317,24 @@ void time_load(Window *window) {
     text_layer_set_text_alignment(s_sunset_layer, GTextAlignmentRight);
     layer_add_child(window_layer, text_layer_get_layer(s_sunset_layer));
 
-    // UTC time.
-    int utc_y = bounds.size.h - SOLAR_TIME_ROW_HEIGHT - UTC_ROW_HEIGHT + 2;
-    s_utc_icon_layer = font_render_icon_small(window_layer, ICON_UTC, PADDING_X, utc_y, false, false);
-    text_layer_set_text_color(s_utc_icon_layer, app_settings.text_color);
-    GRect utc_icon_bounds = layer_get_bounds(text_layer_get_layer(s_utc_icon_layer));
+    // Quiet Time status (replaces the old secondary/UTC time row).
+    int quiet_y = bounds.size.h - SOLAR_TIME_ROW_HEIGHT - UTC_ROW_HEIGHT + 2;
+    s_quiet_icon_layer = font_render_icon_small(window_layer, ICON_QUIET_OFF, PADDING_X, quiet_y, false, false);
+    text_layer_set_text_color(s_quiet_icon_layer, app_settings.text_color);
+    GRect quiet_icon_bounds = layer_get_bounds(text_layer_get_layer(s_quiet_icon_layer));
 
-    s_utc_layer = text_layer_create(GRect(PADDING_X + utc_icon_bounds.size.w + PADDING_X, utc_y,
-                                          bounds.size.w - utc_icon_bounds.size.w - (PADDING_X * 2), UTC_ROW_HEIGHT));
-    text_layer_set_font(s_utc_layer, s_font_primary_small);
-    text_layer_set_text_color(s_utc_layer, app_settings.text_color);
-    text_layer_set_background_color(s_utc_layer, GColorClear);
-    text_layer_set_text_alignment(s_utc_layer, GTextAlignmentLeft);
-    layer_add_child(window_layer, text_layer_get_layer(s_utc_layer));
+    s_quiet_layer =
+        text_layer_create(GRect(PADDING_X + quiet_icon_bounds.size.w + PADDING_X, quiet_y,
+                                bounds.size.w - quiet_icon_bounds.size.w - (PADDING_X * 2), UTC_ROW_HEIGHT));
+    text_layer_set_font(s_quiet_layer, s_font_primary_small);
+    text_layer_set_text_color(s_quiet_layer, app_settings.text_color);
+    text_layer_set_background_color(s_quiet_layer, GColorClear);
+    text_layer_set_text_alignment(s_quiet_layer, GTextAlignmentLeft);
+    layer_add_child(window_layer, text_layer_get_layer(s_quiet_layer));
+    quiet_state_load();
 
     time_update();
     time_update_date_and_day();
-    time_update_utc();
     time_update_sunrise(0);
     time_update_sunset(0);
 }
@@ -307,8 +342,10 @@ void time_load(Window *window) {
 void time_unload(void) {
     text_layer_destroy(s_time_layer);
     text_layer_destroy(s_ampm_layer);
-    text_layer_destroy(s_utc_icon_layer);
-    text_layer_destroy(s_utc_layer);
+    text_layer_destroy(s_quiet_icon_layer);
+    text_layer_destroy(s_quiet_layer);
+    s_quiet_icon_layer = NULL;
+    s_quiet_layer = NULL;
     text_layer_destroy(s_date_layer);
     text_layer_destroy(s_day_layer);
     text_layer_destroy(s_sunrise_icon_layer);

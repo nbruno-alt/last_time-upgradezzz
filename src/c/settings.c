@@ -123,12 +123,6 @@ void settings_update_from_message(DictionaryIterator *iter) {
     const Tuple *weather_update_interval_tuple = dict_find(iter, MESSAGE_KEY_config_weather_update_interval);
     app_settings.weather_update_interval = weather_update_interval_tuple->value->int32;
 
-    const Tuple *utc_offset_minutes_tuple = dict_find(iter, MESSAGE_KEY_config_utc_offset_minutes);
-    app_settings.utc_offset_minutes = utc_offset_minutes_tuple->value->int32;
-
-    const Tuple *utc_time_24h_tuple = dict_find(iter, MESSAGE_KEY_config_utc_time_24h);
-    app_settings.utc_time_24h = utc_time_24h_tuple->value->int32 == 1;
-
     const Tuple *show_heart_rate_tuple = dict_find(iter, MESSAGE_KEY_config_show_heart_rate);
     app_settings.show_heart_rate = show_heart_rate_tuple->value->int32 == 1;
 
