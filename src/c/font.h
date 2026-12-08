@@ -21,9 +21,7 @@ extern const char *ICON_BATTERY_100;
 extern const char *ICON_STEPS;
 extern const char *ICON_HEART_RATE;
 extern const char *ICON_QUIET_ON;
-extern const char *ICON_QUIET_OFF;
 extern const char *ICON_BLUETOOTH_CONNECTED;
-extern const char *ICON_BLUETOOTH_DISCONNECTED;
 extern const char *ICON_SUNRISE;
 extern const char *ICON_SUNSET;
 

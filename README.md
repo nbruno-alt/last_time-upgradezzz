@@ -27,11 +27,10 @@
 - Battery level
   - Percentage
   - Icon
-- Bluetooth status (connected/disconnected icon in the Quiet Time row)
+- Bluetooth icon in the Quiet Time row while the phone is connected; blank when not
 - Vibrate on Bluetooth disconnect
 - Vibrate on the hour
-- Quiet Time status: bell-slash while Quiet Time is on, bell when it's off,
-  with the time it last started or ended
+- Quiet Time status: bell-slash icon and start time while Quiet Time is on; blank when off
 - Sunrise/sunset
   - Displays the upcoming sunrise/sunset times.
     For example, if the current time is a few minutes
@@ -58,8 +57,7 @@
     - Longitude
 - Show steps (requires health)
 - Show heart rate (supported watches only)
-- Quiet Time status: bell-slash while Quiet Time is on, bell when it's off,
-  with the time it last started or ended
+- Quiet Time status: bell-slash icon and start time while Quiet Time is on; blank when off
   - UTC offset (minutes)
   - 24h clock
 - Colors

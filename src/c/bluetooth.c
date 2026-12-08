@@ -14,9 +14,9 @@ static void bluetooth_update_icon(void) {
         return;
     }
 
+    // Disconnected: leave the space blank.
+    layer_set_hidden(text_layer_get_layer(s_bluetooth_layer_icon), !s_bluetooth_connected);
     text_layer_set_text_color(s_bluetooth_layer_icon, app_settings.text_color);
-    text_layer_set_text(s_bluetooth_layer_icon,
-                        s_bluetooth_connected ? ICON_BLUETOOTH_CONNECTED : ICON_BLUETOOTH_DISCONNECTED);
 }
 
 static void bluetooth_connection_handler(bool connected) {

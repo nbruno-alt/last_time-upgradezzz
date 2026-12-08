@@ -136,7 +136,7 @@ static void quiet_state_save(void) {
 }
 
 // Polls Quiet Time (the SDK has no change event) and refreshes the row.
-// Icon shows the state (bell-slash = quiet, bell = alerts on); text shows when it last changed.
+// While Quiet Time is on: bell-slash icon plus the time it started. While off: blank.
 // Called on every minute tick and whenever the face regains focus.
 void time_update_quiet(void) {
     if (!s_quiet_layer || !s_quiet_icon_layer) {
@@ -152,7 +152,9 @@ void time_update_quiet(void) {
         quiet_state_save();
     }
 
-    text_layer_set_text(s_quiet_icon_layer, s_quiet_active ? ICON_QUIET_ON : ICON_QUIET_OFF);
+    // Quiet Time off: leave the space blank.
+    layer_set_hidden(text_layer_get_layer(s_quiet_icon_layer), !s_quiet_active);
+    layer_set_hidden(text_layer_get_layer(s_quiet_layer), !s_quiet_active);
 
     if (s_quiet_changed_at == 0) {
         snprintf(s_quiet_buffer, sizeof(s_quiet_buffer), "--:--");
@@ -320,7 +322,7 @@ void time_load(Window *window) {
 
     // Quiet Time status (replaces the old secondary/UTC time row).
     int quiet_y = bounds.size.h - SOLAR_TIME_ROW_HEIGHT - UTC_ROW_HEIGHT + 2;
-    s_quiet_icon_layer = font_render_icon_small(window_layer, ICON_QUIET_OFF, PADDING_X, quiet_y, false, false);
+    s_quiet_icon_layer = font_render_icon_small(window_layer, ICON_QUIET_ON, PADDING_X, quiet_y, false, false);
     text_layer_set_text_color(s_quiet_icon_layer, app_settings.text_color);
     GRect quiet_icon_bounds = layer_get_bounds(text_layer_get_layer(s_quiet_icon_layer));
 
