@@ -14,16 +14,7 @@ static TextLayer *s_sunrise_icon_layer;
 static TextLayer *s_sunrise_layer;
 static TextLayer *s_sunset_icon_layer;
 static TextLayer *s_sunset_layer;
-static TextLayer *s_quiet_icon_layer;
 static TextLayer *s_quiet_layer;
-static char s_quiet_buffer[6] = "--:--";
-
-// Quiet Time tracking. Persisted so the "changed at" time survives the face reloading.
-#define QUIET_ACTIVE_PERSIST_KEY 20
-#define QUIET_CHANGED_AT_PERSIST_KEY 21
-static bool s_quiet_known = false;
-static bool s_quiet_active = false;
-static time_t s_quiet_changed_at = 0;
 static GRect s_quiet_status_slot;
 static TextLayer *s_date_layer;
 static TextLayer *s_day_layer;
@@ -120,49 +111,13 @@ static void time_update_date_and_day(void) {
     text_layer_set_text(s_day_layer, day_buffer);
 }
 
-static void quiet_state_load(void) {
-    if (!persist_exists(QUIET_ACTIVE_PERSIST_KEY)) {
-        return;
-    }
-    s_quiet_known = true;
-    s_quiet_active = persist_read_bool(QUIET_ACTIVE_PERSIST_KEY);
-    s_quiet_changed_at =
-        persist_exists(QUIET_CHANGED_AT_PERSIST_KEY) ? (time_t)persist_read_int(QUIET_CHANGED_AT_PERSIST_KEY) : 0;
-}
-
-static void quiet_state_save(void) {
-    persist_write_bool(QUIET_ACTIVE_PERSIST_KEY, s_quiet_active);
-    persist_write_int(QUIET_CHANGED_AT_PERSIST_KEY, (int32_t)s_quiet_changed_at);
-}
-
-// Polls Quiet Time (the SDK has no change event) and refreshes the row.
-// While Quiet Time is on: bell-slash icon plus the time it started. While off: blank.
+// Polls Quiet Time (the SDK has no change event): shows "Muted" while it's on, blank otherwise.
 // Called on every minute tick and whenever the face regains focus.
 void time_update_quiet(void) {
-    if (!s_quiet_layer || !s_quiet_icon_layer) {
+    if (!s_quiet_layer) {
         return;
     }
-
-    const bool active = quiet_time_is_active();
-    if (!s_quiet_known || active != s_quiet_active) {
-        // On the very first run there is no history, so the change time is unknown.
-        s_quiet_changed_at = s_quiet_known ? time(NULL) : 0;
-        s_quiet_active = active;
-        s_quiet_known = true;
-        quiet_state_save();
-    }
-
-    // Quiet Time off: leave the space blank.
-    layer_set_hidden(text_layer_get_layer(s_quiet_icon_layer), !s_quiet_active);
-    layer_set_hidden(text_layer_get_layer(s_quiet_layer), !s_quiet_active);
-
-    if (s_quiet_changed_at == 0) {
-        snprintf(s_quiet_buffer, sizeof(s_quiet_buffer), "--:--");
-    } else {
-        struct tm *t = localtime(&s_quiet_changed_at);
-        format_time(s_quiet_buffer, sizeof(s_quiet_buffer), t);
-    }
-    text_layer_set_text(s_quiet_layer, s_quiet_buffer);
+    layer_set_hidden(text_layer_get_layer(s_quiet_layer), !quiet_time_is_active());
 }
 
 void time_update_sunrise(time_t sunrise) {
@@ -322,27 +277,19 @@ void time_load(Window *window) {
 
     // Quiet Time status (replaces the old secondary/UTC time row).
     int quiet_y = bounds.size.h - SOLAR_TIME_ROW_HEIGHT - UTC_ROW_HEIGHT + 2;
-    s_quiet_icon_layer = font_render_icon_small(window_layer, ICON_QUIET_ON, PADDING_X, quiet_y, false, false);
-    text_layer_set_text_color(s_quiet_icon_layer, app_settings.text_color);
-    GRect quiet_icon_bounds = layer_get_bounds(text_layer_get_layer(s_quiet_icon_layer));
-
-    s_quiet_layer =
-        text_layer_create(GRect(PADDING_X + quiet_icon_bounds.size.w + PADDING_X, quiet_y,
-                                bounds.size.w - quiet_icon_bounds.size.w - (PADDING_X * 2), UTC_ROW_HEIGHT));
+    s_quiet_layer = text_layer_create(GRect(PADDING_X, quiet_y, bounds.size.w - (PADDING_X * 2), UTC_ROW_HEIGHT));
     text_layer_set_font(s_quiet_layer, s_font_primary_small);
     text_layer_set_text_color(s_quiet_layer, app_settings.text_color);
     text_layer_set_background_color(s_quiet_layer, GColorClear);
     text_layer_set_text_alignment(s_quiet_layer, GTextAlignmentLeft);
+    text_layer_set_text(s_quiet_layer, "Muted");
     layer_add_child(window_layer, text_layer_get_layer(s_quiet_layer));
-    quiet_state_load();
 
-    // Space after the widest possible time ("00:00"), used by the Bluetooth status icon.
+    // Space after "Muted", used by the Bluetooth status icon.
     GSize quiet_text_size = graphics_text_layout_get_content_size(
-        "00:00", s_font_primary_small, GRect(0, 0, bounds.size.w, UTC_ROW_HEIGHT), GTextOverflowModeFill,
+        "Muted", s_font_primary_small, GRect(0, 0, bounds.size.w, UTC_ROW_HEIGHT), GTextOverflowModeFill,
         GTextAlignmentLeft);
-    GRect quiet_icon_frame = layer_get_frame(text_layer_get_layer(s_quiet_icon_layer));
-    s_quiet_status_slot = GRect(PADDING_X + quiet_icon_bounds.size.w + PADDING_X + quiet_text_size.w + PADDING_X,
-                                quiet_icon_frame.origin.y, 0, quiet_icon_frame.size.h);
+    s_quiet_status_slot = GRect(PADDING_X + quiet_text_size.w + PADDING_X, quiet_y, 0, quiet_text_size.h + 4);
 
     time_update();
     time_update_date_and_day();
@@ -357,9 +304,7 @@ GRect time_quiet_status_slot(void) {
 void time_unload(void) {
     text_layer_destroy(s_time_layer);
     text_layer_destroy(s_ampm_layer);
-    text_layer_destroy(s_quiet_icon_layer);
     text_layer_destroy(s_quiet_layer);
-    s_quiet_icon_layer = NULL;
     s_quiet_layer = NULL;
     text_layer_destroy(s_date_layer);
     text_layer_destroy(s_day_layer);

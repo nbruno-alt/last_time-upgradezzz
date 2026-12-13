@@ -30,7 +30,8 @@
 - Bluetooth icon in the Quiet Time row while the phone is connected; blank when not
 - Vibrate on Bluetooth disconnect
 - Vibrate on the hour
-- Quiet Time status: bell-slash icon and start time while Quiet Time is on; blank when off
+- "Muted" while Quiet Time is on; blank when off
+- Night view while you're asleep: the time on a red screen, with how long you've slept in a box below; returns to the normal face when you wake (needs Health; not on Pebble Classic/Steel)
 - Sunrise/sunset
   - Displays the upcoming sunrise/sunset times.
     For example, if the current time is a few minutes
@@ -57,7 +58,8 @@
     - Longitude
 - Show steps (requires health)
 - Show heart rate (supported watches only)
-- Quiet Time status: bell-slash icon and start time while Quiet Time is on; blank when off
+- "Muted" while Quiet Time is on; blank when off
+- Night view while you're asleep: the time on a red screen, with how long you've slept in a box below; returns to the normal face when you wake (needs Health; not on Pebble Classic/Steel)
   - UTC offset (minutes)
   - 24h clock
 - Colors

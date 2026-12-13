@@ -8,6 +8,7 @@
 #include "moon.h"
 #include "pebble.h"
 #include "settings.h"
+#include "sleep_view.h"
 #include "time.h"
 #include "weather.h"
 
@@ -20,6 +21,7 @@ static int s_last_vibrate_hour = -1;
 static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
     LOG_DEBUG("tick handler...");
     time_update();
+    sleep_view_update();
 
     if (app_settings.vibrate_top_hour && tick_time->tm_min == 0 && tick_time->tm_hour != s_last_vibrate_hour) {
         if (!quiet_time_is_active()) {
@@ -35,6 +37,7 @@ static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
 static void focus_handler(bool in_focus) {
     if (in_focus) {
         time_update_quiet();
+        sleep_view_update();
     }
 }
 
@@ -65,10 +68,12 @@ static void window_load(Window *window) {
     load_top_right(window);
     bluetooth_load(window);
     weather_load(window);
+    sleep_view_load(window); // Last, so it covers everything.
     window_set_background_color(window, app_settings.bg_color);
 }
 
 static void window_unload(Window *window) {
+    sleep_view_unload();
     time_unload();
     moon_unload();
     weather_unload();
