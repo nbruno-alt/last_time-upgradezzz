@@ -19,7 +19,6 @@
 
 - Time, date, day of week
 - Weather (Open-Meteo)
-  - Text description
   - Current temperature in large type, with today's high above and low below
 - Temperature (°F/°C)
 - Steps
