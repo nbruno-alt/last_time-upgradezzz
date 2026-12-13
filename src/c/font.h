@@ -5,6 +5,7 @@
 extern GFont s_font_am_pm;
 extern GFont s_font_primary_small;
 extern GFont s_font_temperature;
+extern GFont s_font_weather_hilo;
 
 extern GFont s_font_time_large;
 

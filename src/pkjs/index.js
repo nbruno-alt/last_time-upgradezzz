@@ -130,7 +130,8 @@ function getWeatherFromLocation(lat, lon, callback) {
     lon +
     "&daily=temperature_2m_max,temperature_2m_min" +
     "&current=temperature_2m,weather_code&temperature_unit=" +
-    unit;
+    unit +
+    "&timezone=auto";
 
   xhrRequest(url, "GET", callback);
 }

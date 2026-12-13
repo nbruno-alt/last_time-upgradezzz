@@ -3,6 +3,7 @@
 GFont s_font_am_pm;
 GFont s_font_primary_small;
 GFont s_font_temperature;
+GFont s_font_weather_hilo;
 
 GFont s_font_time_large;
 
@@ -56,7 +57,8 @@ void font_load(void) {
     s_font_primary_small = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TERMINUS_MONO_21));
 
     // Specific fonts with limited characters.
-    s_font_temperature = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TERMINUS_MONO_33));
+    s_font_temperature = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEMPERATURE_49));
+    s_font_weather_hilo = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_HILO_14));
     s_font_am_pm = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TERMINUS_MONO_15));
 
     // Time font.
@@ -72,7 +74,8 @@ void font_load(void) {
     s_font_primary_small = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TERMINUS_MONO_14));
 
     // Specific fonts with limited characters.
-    s_font_temperature = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TERMINUS_MONO_24));
+    s_font_temperature = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TEMPERATURE_28));
+    s_font_weather_hilo = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_HILO_11));
     s_font_am_pm = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_TERMINUS_MONO_11));
 
     // Time font.
@@ -96,6 +99,7 @@ void font_unload(void) {
 
     // Specific fonts with limited characters.
     fonts_unload_custom_font(s_font_temperature);
+    fonts_unload_custom_font(s_font_weather_hilo);
     fonts_unload_custom_font(s_font_am_pm);
 
     // Icons.

@@ -140,15 +140,27 @@
         },
         {
           "type": "font",
-          "name": "FONT_TERMINUS_MONO_24",
+          "name": "FONT_TEMPERATURE_28",
           "file": "fonts/Terminus/TerminessNerdFontMono-Bold.ttf",
           "characterRegex": "[0-9°\\-]"
         },
         {
           "type": "font",
-          "name": "FONT_TERMINUS_MONO_33",
+          "name": "FONT_TEMPERATURE_49",
           "file": "fonts/Terminus/TerminessNerdFontMono-Bold.ttf",
           "characterRegex": "[0-9°\\-]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_HILO_11",
+          "file": "fonts/Terminus/TerminessNerdFontMono-Bold.ttf",
+          "characterRegex": "[HL0-9° \\-]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_HILO_14",
+          "file": "fonts/Terminus/TerminessNerdFontMono-Bold.ttf",
+          "characterRegex": "[HL0-9° \\-]"
         },
         {
           "type": "font",
