@@ -164,6 +164,18 @@
         },
         {
           "type": "font",
+          "name": "FONT_SLEEP_28",
+          "file": "fonts/Terminus/TerminessNerdFontMono-Bold.ttf",
+          "characterRegex": "[0-9hm ]"
+        },
+        {
+          "type": "font",
+          "name": "FONT_SLEEP_42",
+          "file": "fonts/Terminus/TerminessNerdFontMono-Bold.ttf",
+          "characterRegex": "[0-9hm ]"
+        },
+        {
+          "type": "font",
           "name": "FONT_DSEG_42",
           "file": "fonts/DSEG/DSEG7-Classic-MINI/DSEG7ClassicMini-Bold.ttf",
           "characterRegex": "[0-9:]"

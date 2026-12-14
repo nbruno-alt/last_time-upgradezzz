@@ -30,7 +30,7 @@
 - Vibrate on Bluetooth disconnect
 - Vibrate on the hour
 - "Muted" while Quiet Time is on; blank when off
-- Night view while you're asleep: the time on a red screen, with how long you've slept in a box below; returns to the normal face when you wake (needs Health; not on Pebble Classic/Steel)
+- Night view while you're asleep: the time on a red screen, with how long you've slept in a box below in a larger font; returns to the normal face when you wake (needs Health; not on Pebble Classic/Steel)
 - Sunrise/sunset
   - Displays the upcoming sunrise/sunset times.
     For example, if the current time is a few minutes
@@ -58,7 +58,7 @@
 - Show steps (requires health)
 - Show heart rate (supported watches only)
 - "Muted" while Quiet Time is on; blank when off
-- Night view while you're asleep: the time on a red screen, with how long you've slept in a box below; returns to the normal face when you wake (needs Health; not on Pebble Classic/Steel)
+- Night view while you're asleep: the time on a red screen, with how long you've slept in a box below in a larger font; returns to the normal face when you wake (needs Health; not on Pebble Classic/Steel)
   - UTC offset (minutes)
   - 24h clock
 - Colors
